@@ -25,7 +25,7 @@ export default function Home() {
             return <button key={item} className={section === item ? "nav-item active" : "nav-item"} onClick={() => { setSection(item); setMenuOpen(false); }}><Icon size={18}/>{item}</button>;
           })}
         </nav>
-        <div className="sidebar-bottom"><button className="nav-item"><Settings size={18}/>Configurações</button><p>Organização com clareza,<br/>decisões com tranquilidade.</p></div>
+        <div className="sidebar-bottom"><button className="nav-item"><Settings size={18}/>Configurações</button><form action="/api/auth/logout" method="post"><button type="submit" className="nav-item">Sair da conta</button></form><p>Organização com clareza,<br/>decisões com tranquilidade.</p></div>
       </aside>
 
       <section className="workspace">
