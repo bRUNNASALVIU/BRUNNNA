@@ -45,7 +45,9 @@ export async function POST(request: NextRequest) {
       } catch (error) {
         // An existing instance is expected when reconnecting; proceed to request its QR.
         const message = error instanceof Error ? error.message.toLowerCase() : "";
-        if (!message.includes("already") && !message.includes("exist") && !message.includes("409")) throw error;
+        // Evolution v2.3.x may return HTTP 403 "Forbidden" when the instance
+        // already exists. In that case, continue and request its current QR.
+        if (!message.includes("already") && !message.includes("exist") && !message.includes("409") && !message.includes("forbidden")) throw error;
       }
       const data = await evolution(`/instance/connect/${encodeURIComponent(instance)}`);
       return NextResponse.json({ ok: true, instance, data });
