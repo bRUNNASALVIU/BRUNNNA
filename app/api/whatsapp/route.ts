@@ -50,7 +50,29 @@ export async function POST(request: NextRequest) {
         if (!message.includes("already") && !message.includes("exist") && !message.includes("409") && !message.includes("forbidden")) throw error;
       }
       const data = await evolution(`/instance/connect/${encodeURIComponent(instance)}`);
-      return NextResponse.json({ ok: true, instance, data });
+      let webhookConfigured = false;
+      const domain = process.env.RAILWAY_PUBLIC_DOMAIN;
+      const webhookToken = process.env.EVOLUTION_WEBHOOK_TOKEN;
+      if (domain && webhookToken) {
+        try {
+          await evolution(`/webhook/set/${encodeURIComponent(instance)}`, {
+            method: "POST",
+            body: JSON.stringify({
+              webhook: {
+                enabled: true,
+                url: `https://${domain}/api/whatsapp/webhook/${webhookToken}`,
+                webhookByEvents: false,
+                webhookBase64: false,
+                events: ["MESSAGES_UPSERT"]
+              }
+            })
+          });
+          webhookConfigured = true;
+        } catch (webhookError) {
+          console.error("Evolution webhook configuration failed:", webhookError);
+        }
+      }
+      return NextResponse.json({ ok: true, instance, data, webhookConfigured });
     }
     if (action === "disconnect") {
       const data = await evolution(`/instance/logout/${encodeURIComponent(instance)}`, { method: "DELETE" });
